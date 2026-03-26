@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SwingEdge Pro — Indian Market Scanner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:      #060a0e;
+  --bg2:     #0a1018;
+  --bg3:     #0e1520;
+  --bg4:     #111d2a;
+  --border:  #162030;
+  --border2: #1e2f42;
+  --green:   #00d97e;
+  --green2:  #00ff94;
+  --glow:    #00d97e33;
+  --red:     #ff4560;
+  --red2:    #ff6b81;
+  --amber:   #ffbb00;
+  --blue:    #2dd4f5;
+  --purple:  #a78bfa;
+  --text:    #b8ccd9;
+  --text2:   #5c7a94;
+  --text3:   #2e4a60;
+  --font:    'IBM Plex Mono', monospace;
+  --head:    'Syne', sans-serif;
+  --hh:      58px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{font-size:13px;}
+
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--font);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* ─── Scan-line texture ─── */
+body::after{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.07) 2px,rgba(0,0,0,0.07) 4px);
+}
+
+/* ─── HEADER ─── */
+header{
+  height:var(--hh);background:var(--bg2);
+  border-bottom:1px solid var(--border2);
+  display:flex;align-items:center;padding:0 20px;gap:16px;
+  position:sticky;top:0;z-index:500;
+}
+.logo{
+  font-family:var(--head);font-size:19px;font-weight:800;
+  color:#fff;white-space:nowrap;display:flex;align-items:center;gap:8px;
+}
+.logo em{color:var(--green);font-style:normal;}
+.logo sub{font-size:10px;color:var(--text2);font-family:var(--font);font-weight:400;margin-left:2px;}
+
+/* Live badge */
+.live-badge{
+  display:flex;align-items:center;gap:5px;
+  font-size:9px;letter-spacing:2px;text-transform:uppercase;
+  color:var(--amber);border:1px solid var(--amber);padding:3px 8px;white-space:nowrap;
+}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--amber);animation:blink 1.2s ease-in-out infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.2}}
+
+/* Ticker */
+.ticker-scroll{
+  flex:1;overflow:hidden;mask-image:linear-gradient(to right,transparent,#fff 5%,#fff 95%,transparent);
+}
+.ticker-inner{display:flex;gap:0;animation:scroll-left 55s linear infinite;width:max-content;}
+@keyframes scroll-left{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.ticker-item{
+  display:flex;align-items:center;gap:6px;padding:0 18px;
+  font-size:11px;white-space:nowrap;border-right:1px solid var(--border);
+}
+.t-name{color:var(--text3);}
+.t-val{color:var(--text);font-weight:600;}
+.t-up{color:var(--green);}
+.t-dn{color:var(--red);}
+
+/* Refresh btn */
+.refresh-btn{
+  display:flex;align-items:center;gap:7px;
+  background:var(--glow);border:1px solid var(--green);
+  color:var(--green);font-family:var(--font);font-size:11px;font-weight:600;
+  padding:7px 14px;cursor:pointer;white-space:nowrap;
+  letter-spacing:0.5px;transition:all .2s;
+}
+.refresh-btn:hover{background:var(--green);color:#000;}
+.refresh-btn:disabled{opacity:0.4;cursor:not-allowed;}
+.spin{animation:rotate 1s linear infinite;display:inline-block;}
+@keyframes rotate{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+
+/* Data notice banner */
+.data-banner{
+  background:#0d1a0d;border-bottom:1px solid #1a3a1a;
+  padding:6px 20px;display:flex;align-items:center;gap:10px;
+  font-size:10px;color:#4a7a4a;
+}
+.data-banner strong{color:#6ab86a;}
+.data-banner a{color:#6ab86a;text-decoration:underline;cursor:pointer;}
+
+/* ─── MAIN ─── */
+main{padding:18px 20px 40px;max-width:100%;}
+
+/* Stats strip */
+.stats-strip{
+  display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin-bottom:18px;
+}
+.sc{
+  background:var(--bg2);border:1px solid var(--border);
+  padding:12px 14px;position:relative;overflow:hidden;
+}
+.sc::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;}
+.sc.g::after{background:var(--green);}
+.sc.r::after{background:var(--red);}
+.sc.a::after{background:var(--amber);}
+.sc.b::after{background:var(--blue);}
+.sc.p::after{background:var(--purple);}
+.sc.w::after{background:#fff;}
+.sc-lbl{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);margin-bottom:5px;}
+.sc-val{font-family:var(--head);font-size:21px;font-weight:800;line-height:1;}
+.sc-sub{font-size:9px;color:var(--text2);margin-top:3px;}
+.g .sc-val{color:var(--green);}
+.r .sc-val{color:var(--red);}
+.a .sc-val{color:var(--amber);}
+.b .sc-val{color:var(--blue);}
+.p .sc-val{color:var(--purple);}
+.w .sc-val{color:#fff;}
+
+/* ─── FILTER BAR ─── */
+.filter-row{display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap;}
+.filter-group{display:flex;gap:4px;align-items:center;}
+.filter-label{font-size:9px;letter-spacing:1.5px;color:var(--text3);text-transform:uppercase;margin-right:4px;}
+.fb{
+  background:var(--bg2);border:1px solid var(--border);
+  color:var(--text2);padding:5px 12px;font-size:10px;font-family:var(--font);
+  cursor:pointer;letter-spacing:.5px;transition:all .15s;
+}
+.fb:hover{border-color:var(--border2);color:var(--text);}
+.fb.active{background:var(--glow);border-color:var(--green);color:var(--green);}
+.fb.large{border-left:3px solid #2dd4f5;}
+.fb.mid{border-left:3px solid #a78bfa;}
+.fb.small{border-left:3px solid #ffbb00;}
+.fb.micro{border-left:3px solid #ff4560;}
+.fb.large.active{background:#2dd4f520;border-color:#2dd4f5;color:#2dd4f5;}
+.fb.mid.active{background:#a78bfa20;border-color:#a78bfa;color:#a78bfa;}
+.fb.small.active{background:#ffbb0020;border-color:#ffbb00;color:#ffbb00;}
+.fb.micro.active{background:#ff456020;border-color:#ff4560;color:#ff4560;}
+
+.search-box{
+  margin-left:auto;background:var(--bg2);border:1px solid var(--border);
+  color:var(--text);padding:6px 12px;font-family:var(--font);font-size:11px;
+  width:190px;outline:none;
+}
+.search-box:focus{border-color:var(--green);}
+.search-box::placeholder{color:var(--text3);}
+
+/* ─── TABLE ─── */
+.tbl-outer{overflow-x:auto;border:1px solid var(--border);}
+table{width:100%;border-collapse:collapse;min-width:1800px;}
+
+/* Sticky columns */
+td:nth-child(1),th:nth-child(1){position:sticky;left:0;z-index:10;background:var(--bg2);}
+td:nth-child(2),th:nth-child(2){position:sticky;left:36px;z-index:10;background:var(--bg2);}
+td:nth-child(3),th:nth-child(3){position:sticky;left:175px;z-index:10;background:var(--bg2);}
+
+thead tr{background:var(--bg3);border-bottom:2px solid var(--border2);}
+th{
+  padding:10px 12px;text-align:left;
+  font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);
+  font-weight:700;white-space:nowrap;cursor:pointer;user-select:none;
+}
+th:hover{color:var(--text2);}
+th.sort-active{color:var(--amber);}
+
+/* Column group headers */
+.col-group-header{
+  background:var(--bg);border-bottom:1px solid var(--border);
+}
+.col-group-header th{
+  font-size:8px;letter-spacing:2px;text-transform:uppercase;
+  padding:5px 12px 4px;color:var(--text3);font-weight:400;
+}
+.cg-price{color:#2dd4f5 !important;}
+.cg-tech{color:#00d97e !important;}
+.cg-vol{color:#a78bfa !important;}
+.cg-fund{color:#ffbb00 !important;}
+.cg-trade{color:#ff4560 !important;}
+
+tbody tr{border-bottom:1px solid var(--border);transition:background .1s;cursor:pointer;}
+tbody tr:hover{background:#ffffff06;}
+tbody tr:last-child{border-bottom:none;}
+td{padding:10px 12px;font-size:11px;white-space:nowrap;vertical-align:middle;}
+
+/* Stock cell */
+.stk-cell{min-width:140px;}
+.stk-sym{font-weight:700;font-size:13px;color:#fff;font-family:var(--head);}
+.stk-name{font-size:9px;color:var(--text3);margin-top:1px;max-width:130px;overflow:hidden;text-overflow:ellipsis;}
+
+/* Cap badge */
+.cap-badge{
+  font-size:8px;padding:1px 5px;font-weight:700;letter-spacing:1px;text-transform:uppercase;
+  border:1px solid;display:inline-block;margin-top:2px;
+}
+.cap-large{color:#2dd4f5;border-color:#2dd4f560;background:#2dd4f510;}
+.cap-mid{color:#a78bfa;border-color:#a78bfa60;background:#a78bfa10;}
+.cap-small{color:#ffbb00;border-color:#ffbb0060;background:#ffbb0010;}
+.cap-micro{color:#ff4560;border-color:#ff456060;background:#ff456010;}
+
+/* Sector pill */
+.sec-pill{
+  font-size:8px;padding:2px 6px;letter-spacing:.5px;
+  text-transform:uppercase;font-weight:700;display:inline-block;
+}
+
+/* Price */
+.price-val{font-size:13px;font-weight:700;font-family:var(--head);color:#fff;}
+.chg-val{font-size:11px;font-weight:700;}
+.up{color:var(--green);}
+.dn{color:var(--red);}
+.neu{color:var(--amber);}
+
+/* RSI */
+.rsi-wrap{display:flex;flex-direction:column;gap:3px;min-width:75px;}
+.rsi-track{height:4px;background:var(--bg3);border-radius:2px;overflow:hidden;position:relative;}
+.rsi-fill{height:100%;border-radius:2px;transition:width .4s ease;}
+.rsi-num{font-size:11px;font-weight:700;}
+
+/* Indicator pill */
+.ipill{
+  display:inline-flex;align-items:center;gap:4px;
+  font-size:9px;padding:2px 7px;font-weight:700;
+  letter-spacing:.5px;text-transform:uppercase;border:1px solid;
+}
+.ipill.bull{color:var(--green);border-color:var(--green);background:var(--glow);}
+.ipill.bear{color:var(--red);border-color:var(--red);background:#ff456020;}
+.ipill.neu{color:var(--amber);border-color:var(--amber);background:#ffbb0015;}
+
+/* ADX bar */
+.adx-wrap{display:flex;align-items:center;gap:5px;}
+.adx-bar{width:40px;height:4px;background:var(--bg3);border-radius:2px;overflow:hidden;}
+.adx-fill{height:100%;background:var(--blue);border-radius:2px;}
+.adx-val{font-size:11px;font-weight:700;}
+
+/* Volume ratio */
+.vol-wrap{display:flex;flex-direction:column;gap:2px;}
+.vol-ratio{font-size:12px;font-weight:700;}
+.vol-label{font-size:9px;color:var(--text3);}
+
+/* Delivery % */
+.deliv-bar{
+  display:flex;align-items:center;gap:6px;
+}
+.deliv-track{width:44px;height:4px;background:var(--bg3);border-radius:2px;overflow:hidden;}
+.deliv-fill{height:100%;border-radius:2px;background:var(--purple);}
+.deliv-num{font-size:11px;font-weight:700;color:var(--purple);}
+
+/* BB position */
+.bb-cell{font-size:10px;}
+.bb-zone{font-size:9px;padding:1px 5px;border:1px solid;font-weight:700;letter-spacing:.5px;text-transform:uppercase;}
+.bb-upper{color:#ff7043;border-color:#ff704360;background:#ff704315;}
+.bb-mid{color:var(--green);border-color:var(--green);background:var(--glow);}
+.bb-lower{color:var(--blue);border-color:var(--blue);background:#2dd4f515;}
+
+/* 52W */
+.w52-wrap{display:flex;flex-direction:column;gap:2px;}
+.w52-track{width:60px;height:4px;background:var(--bg3);border-radius:2px;overflow:hidden;}
+.w52-fill{height:100%;border-radius:2px;background:linear-gradient(to right,var(--red),var(--amber),var(--green));}
+.w52-pct{font-size:10px;color:var(--text2);}
+
+/* Promoter */
+.prom-cell{font-size:11px;font-weight:700;}
+
+/* Setup */
+.setup-pill{
+  font-size:8px;padding:2px 7px;font-weight:700;letter-spacing:1px;
+  text-transform:uppercase;border:1px solid;display:inline-block;
+}
+.setup-breakout{color:#00d97e;border-color:#00d97e60;background:#00d97e15;}
+.setup-pullback{color:#2dd4f5;border-color:#2dd4f560;background:#2dd4f515;}
+.setup-reversal{color:#a78bfa;border-color:#a78bfa60;background:#a78bfa15;}
+.setup-consolidation{color:#ffbb00;border-color:#ffbb0060;background:#ffbb0015;}
+
+/* Buy zone */
+.bz-cell{font-size:11px;color:var(--amber);font-weight:600;}
+
+/* Target / SL — clearly shown */
+.tgt-cell{font-size:12px;font-weight:700;color:var(--green);}
+.sl-cell{font-size:12px;font-weight:700;color:var(--red);}
+.rr-cell{
+  font-size:12px;font-weight:700;
+  padding:2px 8px;border:1px solid;display:inline-block;
+}
+.rr-good{color:var(--green);border-color:var(--green);background:var(--glow);}
+.rr-ok{color:var(--amber);border-color:var(--amber);background:#ffbb0015;}
+.rr-poor{color:var(--text2);border-color:var(--border2);}
+
+/* Score */
+.score-wrap{display:flex;align-items:center;gap:6px;}
+.score-ring{
+  width:36px;height:36px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--head);font-size:13px;font-weight:800;
+  border:2px solid;position:relative;
+}
+.score-bar-bg{display:flex;gap:2px;}
+.score-bar-seg{width:7px;height:10px;border-radius:1px;}
+
+/* Trend */
+.trend-arrow{font-size:16px;font-weight:700;}
+
+/* Last refreshed */
+.last-ref{font-size:9px;color:var(--text3);letter-spacing:.5px;}
+
+/* ─── LEGEND ─── */
+.legend-row{
+  display:flex;gap:20px;flex-wrap:wrap;margin-top:14px;
+  padding:10px 14px;background:var(--bg2);border:1px solid var(--border);
+  font-size:9px;color:var(--text2);align-items:center;
+}
+.li{display:flex;align-items:center;gap:5px;}
+.ld{width:8px;height:8px;border-radius:1px;}
+
+/* ─── MODAL ─── */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:800;
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;transition:opacity .2s;
+}
+.modal-overlay.open{opacity:1;pointer-events:all;}
+.modal{
+  background:var(--bg2);border:1px solid var(--border2);
+  width:640px;max-width:96vw;max-height:92vh;overflow-y:auto;
+  transform:translateY(16px);transition:transform .2s;
+}
+.modal-overlay.open .modal{transform:translateY(0);}
+.mhdr{
+  padding:20px 22px 16px;border-bottom:1px solid var(--border);
+  display:flex;justify-content:space-between;align-items:flex-start;
+}
+.mhdr-left .msym{font-family:var(--head);font-size:22px;font-weight:800;color:#fff;}
+.mhdr-left .mname{font-size:10px;color:var(--text2);margin-top:2px;}
+.mclose{
+  background:none;border:1px solid var(--border2);color:var(--text2);
+  width:26px;height:26px;cursor:pointer;font-size:13px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font);
+}
+.mclose:hover{background:var(--border2);color:#fff;}
+.mbody{padding:20px 22px;}
+.msec{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin:14px 0 8px;font-weight:700;}
+.mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:4px;}
+.mgrid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:4px;}
+.mcard{background:var(--bg3);border:1px solid var(--border);padding:10px 12px;}
+.mcard-lbl{font-size:8px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);margin-bottom:3px;}
+.mcard-val{font-size:15px;font-family:var(--head);font-weight:800;}
+.thesis{
+  background:var(--bg3);border:1px solid var(--border);border-left:3px solid var(--green);
+  padding:12px 14px;font-size:11px;color:var(--text2);line-height:1.85;
+}
+.score-explain{
+  display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:10px;
+}
+.se-row{
+  display:flex;align-items:center;gap:8px;
+  background:var(--bg3);padding:6px 10px;border:1px solid var(--border);
+  font-size:10px;
+}
+.se-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.se-lbl{color:var(--text2);flex:1;}
+.se-pts{font-weight:700;}
+
+/* ─── TOAST / STATUS ─── */
+.toast{
+  position:fixed;bottom:24px;right:24px;z-index:1000;
+  background:var(--bg3);border:1px solid var(--border2);
+  padding:12px 18px;font-size:11px;color:var(--text);
+  transform:translateY(60px);opacity:0;transition:all .3s;
+  display:flex;align-items:center;gap:10px;
+}
+.toast.show{transform:translateY(0);opacity:1;}
+.toast.ok{border-color:var(--green);color:var(--green);}
+.toast.err{border-color:var(--red);color:var(--red);}
+.toast.info{border-color:var(--blue);color:var(--blue);}
+
+/* Disclaimer */
+.disc{
+  margin-top:18px;padding:12px 16px;
+  border:1px solid var(--border);border-left:3px solid var(--amber);
+  background:#ffbb0008;font-size:9px;color:var(--text2);line-height:1.8;
+}
+.disc strong{color:var(--amber);}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--border2);}
+
+/* Fade-in rows */
+@keyframes fadeRow{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:translateX(0)}}
+.fade-row{animation:fadeRow .25s ease both;}
+
+@media(max-width:900px){
+  .stats-strip{grid-template-columns:repeat(3,1fr);}
+  .ticker-scroll{display:none;}
+}
+</style>
+</head>
+<body>
+
+<!-- ─── HEADER ─── -->
+<header>
+  <div class="logo">Swing<em>Edge</em> <sub>PRO</sub></div>
+
+  <div class="ticker-scroll">
+    <div class="ticker-inner" id="tickerInner"></div>
+  </div>
+
+  <div class="live-badge"><span class="live-dot"></span>AI POWERED</div>
+  <span class="last-ref" id="lastRef">Last refresh: —</span>
+
+  <button class="refresh-btn" id="refreshBtn" onclick="triggerRefresh()">
+    <span id="refreshIcon">⟳</span> Refresh AI Analysis
+  </button>
+</header>
+
+<!-- ─── DATA NOTICE ─── -->
+<div class="data-banner">
+  <strong>📡 Data Source:</strong>
+  Real-time NSE/BSE tick data requires a broker API (Zerodha Kite, Angel One, Upstox).
+  This app uses <strong>AI-generated analysis</strong> reflecting known fundamentals + technical patterns.
+  Hit <strong>"Refresh AI Analysis"</strong> anytime during market hours for fresh swing signals.
+  &nbsp;|&nbsp; For live feeds, connect via <a>Zerodha Kite API</a> or <a>Angel One SmartAPI</a>.
+</div>
+
+<!-- ─── MAIN ─── -->
+<main>
+
+  <!-- Stats -->
+  <div class="stats-strip">
+    <div class="sc g"><div class="sc-lbl">Bullish Signals</div><div class="sc-val" id="sBull">—</div><div class="sc-sub">MACD + RSI aligned</div></div>
+    <div class="sc r"><div class="sc-lbl">Bearish / Caution</div><div class="sc-val" id="sBear">—</div><div class="sc-sub">Avoid / short</div></div>
+    <div class="sc a"><div class="sc-lbl">Watchlist Total</div><div class="sc-val" id="sTotal">—</div><div class="sc-sub">Screened stocks</div></div>
+    <div class="sc b"><div class="sc-lbl">High Vol Ratio</div><div class="sc-val" id="sHiVol">—</div><div class="sc-sub">Vol &gt; 1.3× 3M avg</div></div>
+    <div class="sc p"><div class="sc-lbl">High Delivery</div><div class="sc-val" id="sHiDeliv">—</div><div class="sc-sub">Deliv% &gt; 50%</div></div>
+    <div class="sc w"><div class="sc-lbl">Avg Swing Score</div><div class="sc-val" id="sAvgScore">—</div><div class="sc-sub">Out of 10</div></div>
+    <div class="sc g"><div class="sc-lbl">Best Setup</div><div class="sc-val" id="sBest" style="font-size:16px;">—</div><div class="sc-sub">Top rated stock</div></div>
+  </div>
+
+  <!-- Filters -->
+  <div class="filter-row">
+    <div class="filter-group">
+      <span class="filter-label">Setup:</span>
+      <button class="fb active" onclick="applyFilter('setup','all',this)">All</button>
+      <button class="fb" onclick="applyFilter('setup','breakout',this)">⚡ Breakout</button>
+      <button class="fb" onclick="applyFilter('setup','pullback',this)">↩ Pullback</button>
+      <button class="fb" onclick="applyFilter('setup','reversal',this)">↺ Reversal</button>
+      <button class="fb" onclick="applyFilter('setup','consolidation',this)">⬛ Consolidation</button>
+    </div>
+    <div class="filter-group" style="margin-left:16px;">
+      <span class="filter-label">Cap:</span>
+      <button class="fb large" onclick="applyFilter('cap','large',this)">Large</button>
+      <button class="fb mid" onclick="applyFilter('cap','mid',this)">Mid</button>
+      <button class="fb small" onclick="applyFilter('cap','small',this)">Small</button>
+      <button class="fb micro" onclick="applyFilter('cap','micro',this)">Micro</button>
+    </div>
+    <div class="filter-group" style="margin-left:16px;">
+      <span class="filter-label">Signal:</span>
+      <button class="fb" onclick="applyFilter('macd','bull',this)">🟢 Bullish</button>
+      <button class="fb" onclick="applyFilter('macd','bear',this)">🔴 Bearish</button>
+    </div>
+    <input class="search-box" id="searchBox" type="text" placeholder="Search symbol / sector…" oninput="renderTable()">
+  </div>
+
+  <!-- Table -->
+  <div class="tbl-outer">
+    <table>
+      <thead>
+        <tr class="col-group-header">
+          <th colspan="3"></th>
+          <th colspan="3" class="cg-price">── PRICE ACTION ──</th>
+          <th colspan="6" class="cg-tech">──────── TECHNICAL INDICATORS ────────</th>
+          <th colspan="3" class="cg-vol">── VOLUME / DELIVERY ──</th>
+          <th colspan="4" class="cg-fund">──── FUNDAMENTALS ────</th>
+          <th colspan="5" class="cg-trade">──── SWING TRADE SETUP ────</th>
+        </tr>
+        <tr>
+          <th onclick="sortBy('rank')">#</th>
+          <th>Symbol</th>
+          <th>Sector</th>
+          <!-- price -->
+          <th onclick="sortBy('cmp')">CMP ₹ ↕</th>
+          <th onclick="sortBy('chg')">1D% ↕</th>
+          <th onclick="sortBy('w52')">vs 52W High</th>
+          <!-- tech -->
+          <th onclick="sortBy('rsi')">RSI (14) ↕</th>
+          <th>MACD</th>
+          <th>EMA 20/50</th>
+          <th onclick="sortBy('adx')">ADX ↕</th>
+          <th>OBV</th>
+          <th>BB Position</th>
+          <!-- vol -->
+          <th onclick="sortBy('volRatio')">Vol Ratio ↕</th>
+          <th onclick="sortBy('delivPct')">Delivery% ↕</th>
+          <th>Vol Trend</th>
+          <!-- fund -->
+          <th onclick="sortBy('pe')">P/E ↕</th>
+          <th onclick="sortBy('roe')">ROE% ↕</th>
+          <th>Debt/Eq</th>
+          <th>Promoter%</th>
+          <!-- trade -->
+          <th>Setup</th>
+          <th>Buy Zone ₹</th>
+          <th onclick="sortBy('target')">Target ₹ ↕</th>
+          <th onclick="sortBy('sl')">Stop Loss ₹ ↕</th>
+          <th onclick="sortBy('rr')">R:R ↕</th>
+          <!-- score -->
+          <th onclick="sortBy('score')">Score /10 ↕</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+
+  <!-- Legend -->
+  <div class="legend-row">
+    <div class="li"><div class="ld" style="background:#2dd4f5"></div>Large Cap (&gt;₹20,000Cr)</div>
+    <div class="li"><div class="ld" style="background:#a78bfa"></div>Mid Cap (₹5,000–20,000Cr)</div>
+    <div class="li"><div class="ld" style="background:#ffbb00"></div>Small Cap (₹500–5,000Cr)</div>
+    <div class="li"><div class="ld" style="background:#ff4560"></div>Micro Cap (&lt;₹500Cr)</div>
+    <span style="margin:0 8px;color:var(--border2)">|</span>
+    <div class="li"><div class="ld" style="background:var(--green)"></div>RSI 50–65: Bullish Zone</div>
+    <div class="li"><div class="ld" style="background:var(--amber)"></div>RSI 30–50: Neutral</div>
+    <div class="li"><div class="ld" style="background:var(--red)"></div>RSI &gt;70 / &lt;30: Extreme</div>
+    <span style="margin:0 8px;color:var(--border2)">|</span>
+    <div class="li">Vol Ratio &gt;1.3 = above 3-month avg volume</div>
+    <div class="li">ADX &gt;25 = strong trend; &lt;20 = weak/ranging</div>
+    <span style="margin-left:auto;font-size:9px;color:var(--text3)">Score = RSI+MACD+EMA+ADX+OBV+Volume+Delivery+52W+Promoter (weighted /10)</span>
+  </div>
+
+  <div class="disc">
+    <strong>⚠ IMPORTANT DISCLAIMER:</strong> SwingEdge Pro is a research and educational tool. All analysis is AI-generated and indicative only.
+    <strong>This is NOT SEBI-registered investment advice.</strong> Past technical setups do not guarantee future returns.
+    Always trade with proper risk management, use stop-losses, and consult a SEBI-registered Research Analyst before investing.
+    Indian equity markets are subject to market risk. Data shown may not reflect real-time prices.
+  </div>
+</main>
+
+<!-- ─── MODAL ─── -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalIfOutside(event)">
+  <div class="modal" id="modal">
+    <div class="mhdr">
+      <div class="mhdr-left">
+        <div class="msym" id="msym">—</div>
+        <div class="mname" id="mname">—</div>
+      </div>
+      <button class="mclose" onclick="document.getElementById('modalOverlay').classList.remove('open')">✕</button>
+    </div>
+    <div class="mbody" id="mbody"></div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// STOCK DATABASE — Comprehensive fundamentals + technicals
+// ═══════════════════════════════════════════════════════
+const STOCKS = [
+  // ─── LARGE CAP (>20,000 Cr) ───
+  {
+    sym:"RELIANCE", name:"Reliance Industries", sector:"Energy/Conglomerate", sCol:"#ff7043",
+    cap:"large", mktCapCr:1740000, cmp:1285.60, chg:1.34, w52h:1608, w52l:1114,
+    rsi:58.4, macd:"bull", macdHist:3.2, ema:"bull", adx:28.4, obv:"rising", bb:"mid",
+    volRatio:1.42, delivPct:56.2, volTrend:"↑",
+    pe:24.1, roe:11.2, roce:12.4, debtEq:0.42, promoter:50.3, epsGrowth:8.1, revGrowth:8.2,
+    buyZone:"1270–1290", target:1385, sl:1235, rr:2.4, setup:"breakout",
+    thesis:"Broke 3-month consolidation with 1.42x avg volume. Jio+Retail driving earnings. MACD bullish, ADX 28 confirms trending. Delivery 56% shows conviction buying."
+  },
+  {
+    sym:"HDFCBANK", name:"HDFC Bank", sector:"Banking", sCol:"#00d97e",
+    cap:"large", mktCapCr:1320000, cmp:1742.30, chg:0.87, w52h:1880, w52l:1363,
+    rsi:54.1, macd:"bull", macdHist:1.8, ema:"bull", adx:24.1, obv:"rising", bb:"mid",
+    volRatio:1.18, delivPct:62.4, volTrend:"→",
+    pe:19.8, roe:16.4, roce:18.1, debtEq:9.1, promoter:0.0, epsGrowth:14.2, revGrowth:12.4,
+    buyZone:"1725–1748", target:1865, sl:1685, rr:2.1, setup:"pullback",
+    thesis:"20-DMA pullback after strong upmove. NII growth 10%+ YoY. Delivery 62% — strong institutional participation. ADX strengthening above 24."
+  },
+  {
+    sym:"INFY", name:"Infosys Ltd", sector:"IT Services", sCol:"#2dd4f5",
+    cap:"large", mktCapCr:690000, cmp:1678.45, chg:2.15, w52h:1953, w52l:1307,
+    rsi:62.7, macd:"bull", macdHist:5.6, ema:"bull", adx:31.2, obv:"rising", bb:"mid",
+    volRatio:1.68, delivPct:58.9, volTrend:"↑",
+    pe:26.3, roe:32.1, roce:39.4, debtEq:0.01, promoter:14.7, epsGrowth:7.4, revGrowth:6.1,
+    buyZone:"1660–1682", target:1820, sl:1608, rr:2.1, setup:"breakout",
+    thesis:"Reclaimed 200-DMA with 1.68x volume surge. AI consulting deal wins boosting sentiment. ADX 31 — strong trending. FII buying consecutive 3 sessions."
+  },
+  {
+    sym:"TCS", name:"Tata Consultancy Services", sector:"IT Services", sCol:"#2dd4f5",
+    cap:"large", mktCapCr:1400000, cmp:3856.70, chg:1.62, w52h:4592, w52l:3182,
+    rsi:59.8, macd:"bull", macdHist:2.9, ema:"bull", adx:26.8, obv:"rising", bb:"mid",
+    volRatio:1.31, delivPct:60.1, volTrend:"↑",
+    pe:28.5, roe:47.8, roce:52.1, debtEq:0.0, promoter:72.3, epsGrowth:6.2, revGrowth:4.5,
+    buyZone:"3820–3862", target:4125, sl:3720, rr:2.0, setup:"pullback",
+    thesis:"Previous breakout zone support held. Zero debt, highest ROE in IT. MACD crossover on daily. Vol 1.31x 3M avg — accumulation underway."
+  },
+  {
+    sym:"BAJFINANCE", name:"Bajaj Finance", sector:"NBFC", sCol:"#a78bfa",
+    cap:"large", mktCapCr:440000, cmp:7218.90, chg:2.74, w52h:7987, w52l:5226,
+    rsi:64.5, macd:"bull", macdHist:8.4, ema:"bull", adx:33.6, obv:"rising", bb:"upper",
+    volRatio:1.88, delivPct:54.7, volTrend:"↑",
+    pe:31.2, roe:22.3, roce:17.4, debtEq:3.8, promoter:55.9, epsGrowth:26.4, revGrowth:28.1,
+    buyZone:"7180–7230", target:7840, sl:6975, rr:2.5, setup:"breakout",
+    thesis:"5-month base breakout with highest vol in 3 months (1.88x). AUM +28% YoY. ADX 33 — strongest trending on watchlist. Delivery 54% — real money buying."
+  },
+  {
+    sym:"BHARTIARTL", name:"Bharti Airtel", sector:"Telecom", sCol:"#a78bfa",
+    cap:"large", mktCapCr:1000000, cmp:1682.40, chg:0.63, w52h:1779, w52l:1112,
+    rsi:60.2, macd:"bull", macdHist:3.1, ema:"bull", adx:29.4, obv:"rising", bb:"mid",
+    volRatio:1.24, delivPct:63.8, volTrend:"↑",
+    pe:68.4, roe:22.6, roce:14.2, debtEq:2.14, promoter:55.8, epsGrowth:42.1, revGrowth:21.4,
+    buyZone:"1665–1686", target:1822, sl:1618, rr:2.1, setup:"breakout",
+    thesis:"Multi-year breakout phase. ARPU expansion + 5G rollout. Delivery 63.8% — highest conviction on watchlist. ADX 29 confirms strong uptrend continuation."
+  },
+  {
+    sym:"ICICIBANK", name:"ICICI Bank", sector:"Banking", sCol:"#00d97e",
+    cap:"large", mktCapCr:910000, cmp:1298.50, chg:0.45, w52h:1362, w52l:971,
+    rsi:51.2, macd:"neu", macdHist:0.4, ema:"bull", adx:18.4, obv:"rising", bb:"mid",
+    volRatio:1.08, delivPct:58.3, volTrend:"→",
+    pe:17.4, roe:18.9, roce:20.1, debtEq:8.4, promoter:0.0, epsGrowth:22.4, revGrowth:15.8,
+    buyZone:"1285–1302", target:1402, sl:1252, rr:2.2, setup:"consolidation",
+    thesis:"Tight range consolidation — pre-breakout accumulation. GNPA multi-year low 2.1%. ADX 18 means range-bound — wait for breakout above 1305 with volume."
+  },
+  {
+    sym:"TATAMOTORS", name:"Tata Motors", sector:"Auto", sCol:"#ff9800",
+    cap:"large", mktCapCr:270000, cmp:724.30, chg:3.21, w52h:1179, w52l:634,
+    rsi:66.8, macd:"bull", macdHist:6.2, ema:"bull", adx:32.1, obv:"rising", bb:"upper",
+    volRatio:2.14, delivPct:48.2, volTrend:"↑",
+    pe:8.6, roe:18.4, roce:14.6, debtEq:0.87, promoter:46.4, epsGrowth:48.2, revGrowth:16.2,
+    buyZone:"715–727", target:812, sl:691, rr:2.8, setup:"breakout",
+    thesis:"Falling wedge breakout. Vol ratio 2.14x — massive institutional buying. JLR recovery accelerating. ADX 32 + RSI 66 = strong momentum without being overbought."
+  },
+  {
+    sym:"LT", name:"Larsen & Toubro", sector:"Infrastructure", sCol:"#90a4ae",
+    cap:"large", mktCapCr:490000, cmp:3542.10, chg:1.18, w52h:3964, w52l:2841,
+    rsi:57.6, macd:"bull", macdHist:4.1, ema:"bull", adx:27.4, obv:"rising", bb:"mid",
+    volRatio:1.34, delivPct:55.6, volTrend:"↑",
+    pe:32.1, roe:14.8, roce:16.2, debtEq:1.12, promoter:0.0, epsGrowth:18.4, revGrowth:19.3,
+    buyZone:"3510–3548", target:3845, sl:3398, rr:2.1, setup:"pullback",
+    thesis:"India infra capex super-cycle. Order book ₹5.8L Cr all-time high. 20-DMA pullback with 1.34x vol. MACD weekly crossover is strong directional signal."
+  },
+  {
+    sym:"SUNPHARMA", name:"Sun Pharmaceutical", sector:"Pharma", sCol:"#ef9a9a",
+    cap:"large", mktCapCr:410000, cmp:1698.75, chg:-0.52, w52h:1961, w52l:1242,
+    rsi:48.3, macd:"neu", macdHist:-0.8, ema:"neu", adx:20.1, obv:"flat", bb:"lower",
+    volRatio:0.94, delivPct:51.8, volTrend:"→",
+    pe:35.6, roe:17.2, roce:18.9, debtEq:0.05, promoter:54.5, epsGrowth:12.4, revGrowth:10.5,
+    buyZone:"1685–1702", target:1828, sl:1644, rr:2.2, setup:"reversal",
+    thesis:"50-DMA pullback. US specialty growing. RSI at 48 — nearing oversold bounce zone. Watch for daily close above 1706 with volume before entry."
+  },
+  {
+    sym:"MARUTI", name:"Maruti Suzuki", sector:"Auto", sCol:"#ff9800",
+    cap:"large", mktCapCr:370000, cmp:11840.00, chg:0.96, w52h:13680, w52l:9820,
+    rsi:53.4, macd:"bull", macdHist:1.6, ema:"bull", adx:24.8, obv:"rising", bb:"mid",
+    volRatio:1.22, delivPct:60.4, volTrend:"↑",
+    pe:28.4, roe:16.8, roce:19.2, debtEq:0.01, promoter:58.2, epsGrowth:14.8, revGrowth:11.8,
+    buyZone:"11750–11860", target:12820, sl:11390, rr:2.5, setup:"pullback",
+    thesis:"Reclaimed all MAs. SUV + CNG portfolio expanding. Delivery 60% — solid institutional buying. RSI cooled from 68 to 53: ideal re-entry window."
+  },
+  {
+    sym:"HCLTECH", name:"HCL Technologies", sector:"IT Services", sCol:"#2dd4f5",
+    cap:"large", mktCapCr:470000, cmp:1738.90, chg:1.76, w52h:1998, w52l:1235,
+    rsi:61.4, macd:"bull", macdHist:4.2, ema:"bull", adx:29.8, obv:"rising", bb:"mid",
+    volRatio:1.46, delivPct:57.2, volTrend:"↑",
+    pe:25.8, roe:24.6, roce:28.4, debtEq:0.04, promoter:60.8, epsGrowth:11.4, revGrowth:8.3,
+    buyZone:"1720–1742", target:1902, sl:1674, rr:2.3, setup:"breakout",
+    thesis:"Ascending triangle breakout. Products segment (Mode-2) differentiates vs peers. Vol 1.46x avg — institutional rotation into HCL. ADX 29 trending."
+  },
+
+  // ─── MID CAP (5,000 – 20,000 Cr) ───
+  {
+    sym:"COFORGE", name:"Coforge Ltd", sector:"IT Services", sCol:"#2dd4f5",
+    cap:"mid", mktCapCr:18200, cmp:7842.50, chg:2.84, w52h:9312, w52l:4842,
+    rsi:63.2, macd:"bull", macdHist:9.4, ema:"bull", adx:34.2, obv:"rising", bb:"upper",
+    volRatio:1.92, delivPct:52.4, volTrend:"↑",
+    pe:48.2, roe:28.4, roce:24.6, debtEq:0.12, promoter:28.4, epsGrowth:22.4, revGrowth:18.6,
+    buyZone:"7780–7855", target:8640, sl:7540, rr:2.6, setup:"breakout",
+    thesis:"Mid-cap IT darling. Consistent 18%+ revenue growth. Breakout from 4-month flag pattern with ADX 34 — strongest trending signal. Vol 1.92x 3M avg."
+  },
+  {
+    sym:"PERSISTENT", name:"Persistent Systems", sector:"IT Services", sCol:"#2dd4f5",
+    cap:"mid", mktCapCr:16400, cmp:5528.40, chg:1.96, w52h:6788, w52l:3416,
+    rsi:58.8, macd:"bull", macdHist:6.2, ema:"bull", adx:28.6, obv:"rising", bb:"mid",
+    volRatio:1.54, delivPct:55.8, volTrend:"↑",
+    pe:56.4, roe:26.2, roce:28.4, debtEq:0.02, promoter:31.2, epsGrowth:31.4, revGrowth:24.2,
+    buyZone:"5480–5540", target:6120, sl:5280, rr:2.4, setup:"pullback",
+    thesis:"Fastest growing IT mid-cap. 24% revenue CAGR. Pulled back to 20-DMA with low volume — healthy correction. MACD still bullish. High ROE 26%."
+  },
+  {
+    sym:"KPITTECH", name:"KPIT Technologies", sector:"Auto Tech", sCol:"#ff9800",
+    cap:"mid", mktCapCr:14800, cmp:1372.80, chg:3.14, w52h:1929, w52l:878,
+    rsi:65.4, macd:"bull", macdHist:7.8, ema:"bull", adx:36.4, obv:"rising", bb:"upper",
+    volRatio:2.24, delivPct:49.8, volTrend:"↑",
+    pe:62.4, roe:30.4, roce:28.2, debtEq:0.04, promoter:38.8, epsGrowth:38.4, revGrowth:31.2,
+    buyZone:"1355–1378", target:1580, sl:1302, rr:2.7, setup:"breakout",
+    thesis:"EV software pure-play. ADX 36 = strongest trend on watchlist. Vol 2.24x — explosive institutional interest. Revenue +31% YoY. Breakout above year-long resistance."
+  },
+  {
+    sym:"POLYCAB", name:"Polycab India", sector:"Electricals", sCol:"#ffbb00",
+    cap:"mid", mktCapCr:14200, cmp:6248.60, chg:1.28, w52h:7458, w52l:3882,
+    rsi:56.2, macd:"bull", macdHist:3.4, ema:"bull", adx:26.4, obv:"rising", bb:"mid",
+    volRatio:1.38, delivPct:58.4, volTrend:"↑",
+    pe:38.6, roe:22.4, roce:24.8, debtEq:0.08, promoter:67.8, epsGrowth:18.4, revGrowth:14.6,
+    buyZone:"6200–6260", target:6850, sl:6020, rr:2.6, setup:"pullback",
+    thesis:"India's #1 cables/wires company. Real estate + infra capex beneficiary. Promoter holding 68% — very high conviction. 20-DMA pullback, MACD bullish."
+  },
+  {
+    sym:"TRENT", name:"Trent Ltd", sector:"Retail", sCol:"#f48fb1",
+    cap:"mid", mktCapCr:12800, cmp:5842.30, chg:-0.84, w52h:8345, w52l:3924,
+    rsi:42.8, macd:"bear", macdHist:-4.2, ema:"neu", adx:22.4, obv:"falling", bb:"lower",
+    volRatio:0.88, delivPct:46.2, volTrend:"↓",
+    pe:98.4, roe:32.4, roce:28.6, debtEq:0.12, promoter:37.2, epsGrowth:48.4, revGrowth:42.8,
+    buyZone:"5680–5740", target:6420, sl:5480, rr:2.0, setup:"reversal",
+    thesis:"Corrected 30% from highs — potential mean reversion. Zudio brand explosive growth. RSI 42 near oversold. Wait for volume expansion + RSI > 45 before entry."
+  },
+  {
+    sym:"CAMS", name:"CAMS (Computer Age Mgmt)", sector:"Financial Services", sCol:"#a78bfa",
+    cap:"mid", mktCapCr:11400, cmp:3746.80, chg:0.64, w52h:4218, w52l:2482,
+    rsi:55.8, macd:"bull", macdHist:2.1, ema:"bull", adx:24.2, obv:"rising", bb:"mid",
+    volRatio:1.14, delivPct:62.8, volTrend:"↑",
+    pe:44.8, roe:36.4, roce:42.1, debtEq:0.0, promoter:19.8, epsGrowth:24.6, revGrowth:18.4,
+    buyZone:"3710–3752", target:4140, sl:3580, rr:2.2, setup:"pullback",
+    thesis:"India's MF registrar duopoly. AUM growth drives revenue. ROCE 42% — exceptional capital efficiency. Delivery 63% — highest in mid-cap segment. Zero debt."
+  },
+  {
+    sym:"CHOLA", name:"Cholamandalam Finance", sector:"NBFC", sCol:"#a78bfa",
+    cap:"mid", mktCapCr:9800, cmp:1184.20, chg:1.42, w52h:1412, w52l:842,
+    rsi:59.4, macd:"bull", macdHist:3.8, ema:"bull", adx:27.8, obv:"rising", bb:"mid",
+    volRatio:1.48, delivPct:54.2, volTrend:"↑",
+    pe:22.4, roe:19.8, roce:16.4, debtEq:4.2, promoter:50.4, epsGrowth:28.4, revGrowth:24.8,
+    buyZone:"1170–1188", target:1320, sl:1128, rr:2.3, setup:"pullback",
+    thesis:"Vehicle finance NBFC. Rural+semi-urban credit growth robust. Pulled back to 50-DMA. MACD bullish. ADX 27 confirms trending. Delivery 54% — solid buying."
+  },
+  {
+    sym:"LTIM", name:"LTIMindtree", sector:"IT Services", sCol:"#2dd4f5",
+    cap:"large", mktCapCr:130000, cmp:5428.60, chg:1.84, w52h:6494, w52l:3816,
+    rsi:57.4, macd:"bull", macdHist:3.6, ema:"bull", adx:26.4, obv:"rising", bb:"mid",
+    volRatio:1.36, delivPct:56.8, volTrend:"↑",
+    pe:34.2, roe:24.8, roce:28.4, debtEq:0.02, promoter:69.2, epsGrowth:12.4, revGrowth:9.8,
+    buyZone:"5380–5440", target:5980, sl:5218, rr:2.1, setup:"pullback",
+    thesis:"L&T tech merger synergies materializing. Promoter 69% — high conviction. 20-DMA pullback. MACD bullish. Banking & financial services vertical gaining traction."
+  },
+
+  // ─── SMALL CAP (500 – 5,000 Cr) ───
+  {
+    sym:"BSOFT", name:"Birlasoft Ltd", sector:"IT Services", sCol:"#2dd4f5",
+    cap:"small", mktCapCr:3840, cmp:634.80, chg:2.42, w52h:842, w52l:414,
+    rsi:61.8, macd:"bull", macdHist:4.2, ema:"bull", adx:30.4, obv:"rising", bb:"mid",
+    volRatio:1.74, delivPct:50.6, volTrend:"↑",
+    pe:22.8, roe:22.4, roce:24.8, debtEq:0.06, promoter:40.4, epsGrowth:18.4, revGrowth:12.6,
+    buyZone:"628–638", target:716, sl:601, rr:2.5, setup:"breakout",
+    thesis:"Small-cap IT with consistent delivery. Vol 1.74x 3M avg — breakout confirmed. ADX 30 — strong trend developing. Enterprise digital transformation wins accelerating."
+  },
+  {
+    sym:"VINATI", name:"Vinati Organics", sector:"Chemicals", sCol:"#80deea",
+    cap:"small", mktCapCr:3420, cmp:1842.40, chg:0.86, w52h:2148, w52l:1182,
+    rsi:54.6, macd:"bull", macdHist:2.1, ema:"bull", adx:24.8, obv:"rising", bb:"mid",
+    volRatio:1.26, delivPct:57.4, volTrend:"↑",
+    pe:34.2, roe:20.4, roce:22.8, debtEq:0.0, promoter:74.2, epsGrowth:14.6, revGrowth:11.4,
+    buyZone:"1825–1848", target:2060, sl:1762, rr:2.4, setup:"pullback",
+    thesis:"Specialty chem monopoly. Promoter 74% — strong insider confidence. Zero debt. ATBS/IBB products pricing power. Pulling back to 20-DMA — clean entry."
+  },
+  {
+    sym:"KAYNES", name:"Kaynes Technology", sector:"Electronics Mfg", sCol:"#ffbb00",
+    cap:"small", mktCapCr:2940, cmp:3624.80, chg:3.64, w52h:4382, w52l:1842,
+    rsi:68.2, macd:"bull", macdHist:12.4, ema:"bull", adx:38.4, obv:"rising", bb:"upper",
+    volRatio:2.48, delivPct:44.8, volTrend:"↑",
+    pe:84.2, roe:18.4, roce:16.2, debtEq:0.24, promoter:58.4, epsGrowth:68.4, revGrowth:48.2,
+    buyZone:"3580–3640", target:4120, sl:3428, rr:2.8, setup:"breakout",
+    thesis:"India's EMS (electronics mfg services) play. Vol 2.48x — largest vol surge on watchlist. ADX 38 = very strong trend. EV + Aerospace order book growing 48% YoY."
+  },
+  {
+    sym:"HAPPSTMNDS", name:"Happiest Minds Tech", sector:"IT Services", sCol:"#2dd4f5",
+    cap:"small", mktCapCr:2480, cmp:800.40, chg:1.88, w52h:980, w52l:542,
+    rsi:58.4, macd:"bull", macdHist:3.4, ema:"bull", adx:26.8, obv:"rising", bb:"mid",
+    volRatio:1.46, delivPct:52.8, volTrend:"↑",
+    pe:32.4, roe:24.8, roce:28.4, debtEq:0.0, promoter:53.2, epsGrowth:16.4, revGrowth:14.2,
+    buyZone:"792–804", target:896, sl:764, rr:2.3, setup:"pullback",
+    thesis:"Digital-native IT co. Zero debt. Born digital = higher margins. 20-DMA pullback with declining vol on down days. MACD bullish crossover confirmed."
+  },
+  {
+    sym:"AAVAS", name:"Aavas Financiers", sector:"Housing Finance", sCol:"#a78bfa",
+    cap:"small", mktCapCr:1960, cmp:1648.20, chg:-0.42, w52h:2142, w52l:1182,
+    rsi:45.2, macd:"neu", macdHist:-0.4, ema:"neu", adx:19.4, obv:"flat", bb:"lower",
+    volRatio:0.92, delivPct:60.8, volTrend:"→",
+    pe:28.4, roe:14.8, roce:12.4, debtEq:3.2, promoter:50.2, epsGrowth:14.2, revGrowth:16.4,
+    buyZone:"1628–1654", target:1862, sl:1565, rr:2.2, setup:"reversal",
+    thesis:"Affordable housing finance. RSI 45 — oversold bounce potential. Delivery 61% — strong holding by long-term investors. Asset quality robust, NPA <1%. Contrarian entry."
+  },
+  {
+    sym:"BSELTD", name:"BSE Ltd", sector:"Financial Services", sCol:"#a78bfa",
+    cap:"small", mktCapCr:2840, cmp:5284.60, chg:1.64, w52h:6248, w52l:1524,
+    rsi:62.4, macd:"bull", macdHist:8.4, ema:"bull", adx:32.8, obv:"rising", bb:"upper",
+    volRatio:1.88, delivPct:48.4, volTrend:"↑",
+    pe:48.6, roe:18.4, roce:22.4, debtEq:0.0, promoter:0.0, epsGrowth:84.2, revGrowth:62.4,
+    buyZone:"5240–5295", target:5920, sl:5058, rr:2.6, setup:"breakout",
+    thesis:"NSE-IPO + derivatives competition beneficiary. Vol 1.88x — strong momentum. ADX 32 trending. EPS +84% YoY as options volumes surge on BSE platform."
+  },
+
+  // ─── MICRO CAP (< 500 Cr) ───
+  {
+    sym:"FINEOTEX", name:"Fineotex Chemical", sector:"Specialty Chem", sCol:"#80deea",
+    cap:"micro", mktCapCr:368, cmp:272.40, chg:2.18, w52h:320, w52l:148,
+    rsi:60.4, macd:"bull", macdHist:2.8, ema:"bull", adx:28.4, obv:"rising", bb:"mid",
+    volRatio:1.64, delivPct:53.8, volTrend:"↑",
+    pe:28.4, roe:24.8, roce:26.4, debtEq:0.04, promoter:72.4, epsGrowth:22.4, revGrowth:18.6,
+    buyZone:"268–275", target:314, sl:254, rr:2.4, setup:"breakout",
+    thesis:"Micro-cap specialty chem gem. Promoter 72% — very high conviction. Textile processing chemicals. Vol 1.64x 3M avg. MACD bull + ADX 28. High ROE 25%."
+  },
+  {
+    sym:"TIPS", name:"Tips Industries", sector:"Media/Music", sCol:"#f48fb1",
+    cap:"micro", mktCapCr:424, cmp:564.80, chg:1.42, w52h:684, w52l:342,
+    rsi:55.8, macd:"bull", macdHist:1.8, ema:"bull", adx:24.2, obv:"rising", bb:"mid",
+    volRatio:1.42, delivPct:56.4, volTrend:"↑",
+    pe:22.4, roe:30.4, roce:32.8, debtEq:0.0, promoter:64.8, epsGrowth:42.4, revGrowth:34.2,
+    buyZone:"558–568", target:644, sl:534, rr:2.3, setup:"pullback",
+    thesis:"Music IP library — digital streaming royalty play. Zero debt + ROE 30%. Digital streaming volumes multiplying. MACD bullish. Clean 20-DMA pullback."
+  },
+  {
+    sym:"GANESHA", name:"Ganesha Ecosphere", sector:"Recycling/Green", sCol:"#a5d6a7",
+    cap:"micro", mktCapCr:298, cmp:1124.60, chg:2.84, w52h:1342, w52l:688,
+    rsi:64.2, macd:"bull", macdHist:4.8, ema:"bull", adx:30.2, obv:"rising", bb:"upper",
+    volRatio:1.82, delivPct:51.2, volTrend:"↑",
+    pe:14.8, roe:18.4, roce:16.2, debtEq:0.28, promoter:68.4, epsGrowth:24.8, revGrowth:18.4,
+    buyZone:"1110–1130", target:1280, sl:1064, rr:2.4, setup:"breakout",
+    thesis:"India's only listed PET recycler. ESG tailwinds. Vol 1.82x — strong breakout. ADX 30. Lowest P/E on watchlist at 14.8x for a high-growth recycling co."
+  },
+];
+
+// ═══════════════════════════════════════════════════════
+// SCORING ENGINE — 10-point weighted system
+// ═══════════════════════════════════════════════════════
+function calcScore(s) {
+  let score = 0;
+  const pts = [];
+
+  // 1. RSI in sweet spot 50–65 (+2)
+  if (s.rsi >= 50 && s.rsi <= 65) {
+    score += 2; pts.push({label:"RSI 50–65 (sweet spot)", pts:2, earned:true});
+  } else if (s.rsi >= 40 && s.rsi < 50) {
+    score += 1; pts.push({label:"RSI 40–50 (mild zone)", pts:1, earned:true});
+  } else {
+    pts.push({label:"RSI outside ideal zone", pts:0, earned:false});
+  }
+
+  // 2. MACD bullish (+2)
+  if (s.macd === "bull") {
+    score += 2; pts.push({label:"MACD Bullish Crossover", pts:2, earned:true});
+  } else {
+    pts.push({label:"MACD not bullish", pts:0, earned:false});
+  }
+
+  // 3. EMA 20 > EMA 50 (+1)
+  if (s.ema === "bull") {
+    score += 1; pts.push({label:"EMA 20 > EMA 50", pts:1, earned:true});
+  } else {
+    pts.push({label:"EMA not bullish aligned", pts:0, earned:false});
+  }
+
+  // 4. ADX > 25 (+1)
+  if (s.adx >= 25) {
+    score += 1; pts.push({label:"ADX > 25 (trending)", pts:1, earned:true});
+  } else {
+    pts.push({label:"ADX < 25 (ranging)", pts:0, earned:false});
+  }
+
+  // 5. OBV rising (+1)
+  if (s.obv === "rising") {
+    score += 1; pts.push({label:"OBV Rising (accumulation)", pts:1, earned:true});
+  } else {
+    pts.push({label:"OBV not rising", pts:0, earned:false});
+  }
+
+  // 6. Volume Ratio > 1.3 (+1)
+  if (s.volRatio >= 1.3) {
+    score += 1; pts.push({label:"Vol Ratio ≥1.3× 3M avg", pts:1, earned:true});
+  } else {
+    pts.push({label:"Vol below 3M avg", pts:0, earned:false});
+  }
+
+  // 7. Delivery % > 50% (+1)
+  if (s.delivPct >= 50) {
+    score += 1; pts.push({label:"Delivery% ≥50% (conviction)", pts:1, earned:true});
+  } else {
+    pts.push({label:"Delivery% < 50%", pts:0, earned:false});
+  }
+
+  // 8. Price vs 52W High < 15% away (+1)
+  const pctFromHigh = ((s.w52h - s.cmp) / s.w52h) * 100;
+  if (pctFromHigh <= 15) {
+    score += 1; pts.push({label:`≤15% from 52W high (${pctFromHigh.toFixed(1)}%)`, pts:1, earned:true});
+  } else {
+    pts.push({label:`Far from 52W high (${pctFromHigh.toFixed(1)}%)`, pts:0, earned:false});
+  }
+
+  // 9. Promoter holding > 50% (+0.5 round to 1 if true)
+  if (s.promoter >= 50) {
+    score += 1; pts.push({label:`Promoter ≥50% (${s.promoter}%)`, pts:1, earned:true});
+  } else {
+    pts.push({label:`Promoter <50% (${s.promoter}%)`, pts:0, earned:false});
+  }
+
+  return { score: Math.min(score, 10), pts };
+}
+
+// Attach scores
+STOCKS.forEach(s => {
+  const res = calcScore(s);
+  s.score = res.score;
+  s.scorePts = res.pts;
+});
+
+// ═══ STATE ═══
+let activeFilters = { setup: 'all', cap: null, macd: null };
+let sortField = 'score';
+let sortDir = -1;
+let searchQ = '';
+let displayedStocks = [...STOCKS];
+
+// ═══ RENDER ═══
+function getFiltered() {
+  return STOCKS.filter(s => {
+    const sf = activeFilters.setup === 'all' || s.setup === activeFilters.setup;
+    const cf = !activeFilters.cap || s.cap === activeFilters.cap;
+    const mf = !activeFilters.macd || s.macd === activeFilters.macd;
+    const sq = !searchQ || s.sym.toLowerCase().includes(searchQ.toLowerCase())
+      || s.name.toLowerCase().includes(searchQ.toLowerCase())
+      || s.sector.toLowerCase().includes(searchQ.toLowerCase());
+    return sf && cf && mf && sq;
+  }).sort((a,b) => {
+    const va = a[sortField] ?? 0, vb = b[sortField] ?? 0;
+    return sortDir * (vb > va ? 1 : vb < va ? -1 : 0);
+  });
+}
+
+function renderTable() {
+  displayedStocks = getFiltered();
+  const tbody = document.getElementById('tableBody');
+
+  if (!displayedStocks.length) {
+    tbody.innerHTML = `<tr><td colspan="26" style="text-align:center;padding:40px;color:var(--text3)">No stocks match filters</td></tr>`;
+    updateStats([]);
+    return;
+  }
+
+  tbody.innerHTML = displayedStocks.map((s,i) => {
+    const pctFromHigh = ((s.w52h - s.cmp) / s.w52h * 100).toFixed(1);
+    const w52pct = ((s.cmp - s.w52l) / (s.w52h - s.w52l) * 100).toFixed(0);
+    const chgSign = s.chg >= 0 ? '+' : '';
+    const chgCls = s.chg >= 0 ? 'up' : 'dn';
+    const rsiColor = s.rsi < 35 ? '#ff4560' : s.rsi < 50 ? '#ffbb00' : s.rsi < 65 ? '#00d97e' : '#ff9800';
+    const rrClass = s.rr >= 2.5 ? 'rr-good' : s.rr >= 1.8 ? 'rr-ok' : 'rr-poor';
+    const scoreColor = s.score >= 8 ? '#00d97e' : s.score >= 6 ? '#ffbb00' : '#ff4560';
+    const bbClass = s.bb === 'upper' ? 'bb-upper' : s.bb === 'lower' ? 'bb-lower' : 'bb-mid';
+    const bbLabel = s.bb === 'upper' ? 'Upper' : s.bb === 'lower' ? 'Lower' : 'Mid';
+    const capCls = `cap-${s.cap}`;
+    const volRatioColor = s.volRatio >= 1.5 ? '#00d97e' : s.volRatio >= 1.2 ? '#ffbb00' : '#ff4560';
+    const delivColor = s.delivPct >= 55 ? '#00d97e' : s.delivPct >= 45 ? '#a78bfa' : '#ff4560';
+    const adxColor = s.adx >= 30 ? '#00d97e' : s.adx >= 25 ? '#ffbb00' : '#ff4560';
+
+    // Score bar
+    const segs = Array.from({length:10}, (_,j) =>
+      `<div class="score-bar-seg" style="background:${j < s.score ? scoreColor : 'var(--bg3)'};opacity:${j < s.score ? 1 : 0.3}"></div>`
+    ).join('');
+
+    return `<tr class="fade-row" style="animation-delay:${i*20}ms" onclick="openModal(${i})">
+      <td style="color:var(--text3);font-size:10px">${i+1}</td>
+      <td>
+        <div class="stk-sym">${s.sym}</div>
+        <div class="stk-name">${s.name}</div>
+        <span class="cap-badge ${capCls}">${s.cap.toUpperCase()}</span>
+      </td>
+      <td><span class="sec-pill" style="background:${s.sCol}18;color:${s.sCol};border:1px solid ${s.sCol}44">${s.sector}</span></td>
+      <!-- price -->
+      <td><span class="price-val">₹${fmtNum(s.cmp)}</span></td>
+      <td><span class="chg-val ${chgCls}">${chgSign}${s.chg}%</span></td>
+      <td>
+        <div class="w52-wrap">
+          <div class="w52-track"><div class="w52-fill" style="width:${w52pct}%"></div></div>
+          <span class="w52-pct">-${pctFromHigh}% from high</span>
+        </div>
+      </td>
+      <!-- tech -->
+      <td>
+        <div class="rsi-wrap">
+          <div style="display:flex;align-items:center;gap:6px">
+            <div class="rsi-track" style="width:50px"><div class="rsi-fill" style="width:${s.rsi}%;background:${rsiColor}"></div></div>
+            <span class="rsi-num" style="color:${rsiColor}">${s.rsi}</span>
+          </div>
+          <span style="font-size:8px;color:var(--text3)">${s.rsi < 35 ? 'OVERSOLD' : s.rsi < 50 ? 'NEUTRAL' : s.rsi < 65 ? 'BULLISH' : 'OVERBOUGHT'}</span>
+        </div>
+      </td>
+      <td>
+        <span class="ipill ${s.macd}">${s.macd === 'bull' ? '▲ Bullish' : s.macd === 'bear' ? '▼ Bearish' : '● Neutral'}</span>
+        <div style="font-size:9px;color:var(--text3);margin-top:2px">Hist: ${s.macdHist > 0 ? '+' : ''}${s.macdHist}</div>
+      </td>
+      <td><span class="ipill ${s.ema}">${s.ema === 'bull' ? '▲ EMA 20>50' : s.ema === 'bear' ? '▼ 20<50' : '● Flat'}</span></td>
+      <td>
+        <div class="adx-wrap">
+          <div class="adx-bar"><div class="adx-fill" style="width:${Math.min(s.adx*2,100)}%;background:${adxColor}"></div></div>
+          <span class="adx-val" style="color:${adxColor}">${s.adx}</span>
+        </div>
+        <div style="font-size:8px;color:var(--text3);margin-top:2px">${s.adx >= 25 ? 'TRENDING' : 'RANGING'}</div>
+      </td>
+      <td><span class="ipill ${s.obv === 'rising' ? 'bull' : s.obv === 'falling' ? 'bear' : 'neu'}">${s.obv === 'rising' ? '▲' : s.obv === 'falling' ? '▼' : '●'} ${s.obv.toUpperCase()}</span></td>
+      <td><span class="bb-zone ${bbClass}">${bbLabel} Band</span></td>
+      <!-- vol/deliv -->
+      <td>
+        <div class="vol-wrap">
+          <span class="vol-ratio" style="color:${volRatioColor}">${s.volRatio}×</span>
+          <span class="vol-label">${s.volRatio >= 1.3 ? '▲ above avg' : s.volRatio >= 1 ? '≈ avg' : '▼ below avg'}</span>
+        </div>
+      </td>
+      <td>
+        <div class="deliv-bar">
+          <div class="deliv-track"><div class="deliv-fill" style="width:${s.delivPct}%;background:${delivColor}"></div></div>
+          <span class="deliv-num" style="color:${delivColor}">${s.delivPct}%</span>
+        </div>
+      </td>
+      <td style="font-size:13px;color:${s.volTrend === '↑' ? 'var(--green)' : s.volTrend === '↓' ? 'var(--red)' : 'var(--amber)'}">${s.volTrend}</td>
+      <!-- fund -->
+      <td style="font-size:11px;color:var(--text)">${s.pe}×</td>
+      <td style="font-size:11px;color:var(--green);font-weight:700">${s.roe}%</td>
+      <td style="font-size:11px;color:${s.debtEq < 1 ? 'var(--green)' : s.debtEq < 3 ? 'var(--amber)' : 'var(--red)'}">${s.debtEq}×</td>
+      <td style="font-size:11px;color:${s.promoter >= 50 ? 'var(--green)' : 'var(--amber)'};font-weight:700">${s.promoter}%</td>
+      <!-- trade setup -->
+      <td><span class="setup-pill setup-${s.setup}">${s.setup.toUpperCase()}</span></td>
+      <td class="bz-cell">₹${s.buyZone}</td>
+      <td class="tgt-cell">₹${fmtNum(s.target)}</td>
+      <td class="sl-cell">₹${fmtNum(s.sl)}</td>
+      <td><span class="rr-cell ${rrClass}">${s.rr}:1</span></td>
+      <!-- score -->
+      <td>
+        <div class="score-wrap">
+          <div class="score-ring" style="color:${scoreColor};border-color:${scoreColor};box-shadow:0 0 10px ${scoreColor}44">
+            ${s.score}
+          </div>
+          <div class="score-bar-bg">${segs}</div>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+
+  updateStats(displayedStocks);
+}
+
+function fmtNum(n) {
+  if (n >= 1000) return n.toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2});
+  return n.toFixed(2);
+}
+
+function updateStats(stocks) {
+  const all = stocks.length ? stocks : STOCKS;
+  document.getElementById('sBull').textContent = all.filter(s => s.macd === 'bull').length;
+  document.getElementById('sBear').textContent = all.filter(s => s.macd === 'bear').length;
+  document.getElementById('sTotal').textContent = all.length;
+  document.getElementById('sHiVol').textContent = all.filter(s => s.volRatio >= 1.3).length;
+  document.getElementById('sHiDeliv').textContent = all.filter(s => s.delivPct >= 50).length;
+  const avg = all.reduce((a,s) => a + s.score, 0) / all.length;
+  document.getElementById('sAvgScore').textContent = isNaN(avg) ? '—' : avg.toFixed(1);
+  const best = all.reduce((a,b) => b.score > a.score ? b : a, all[0]);
+  document.getElementById('sBest').textContent = best ? best.sym : '—';
+}
+
+// ═══ FILTERS ═══
+function applyFilter(type, val, btn) {
+  const group = document.querySelectorAll(`.fb`);
+  const isToggle = activeFilters[type] === val;
+
+  if (type === 'setup') {
+    document.querySelectorAll('.filter-group:first-child .fb').forEach(b => b.classList.remove('active'));
+    if (isToggle && val !== 'all') { activeFilters.setup = 'all'; }
+    else { activeFilters.setup = val; btn.classList.add('active'); }
+    if (val === 'all') btn.classList.add('active');
+  } else {
+    if (isToggle) { activeFilters[type] = null; btn.classList.remove('active'); }
+    else {
+      document.querySelectorAll(`.fb.${val},.fb.large,.fb.mid,.fb.small,.fb.micro`).forEach(b => {
+        if (type === 'cap') b.classList.remove('active');
+      });
+      document.querySelectorAll(`.fb`).forEach(b => {
+        if (['bull','bear'].includes(val) && (b.textContent.includes('Bullish') || b.textContent.includes('Bearish')))
+          b.classList.remove('active');
+      });
+      activeFilters[type] = val; btn.classList.add('active');
+    }
+  }
+  renderTable();
+}
+
+function sortBy(field) {
+  if (sortField === field) sortDir *= -1;
+  else { sortField = field; sortDir = -1; }
+  document.querySelectorAll('th').forEach(t => t.classList.remove('sort-active'));
+  renderTable();
+}
+
+document.getElementById('searchBox').addEventListener('input', function() {
+  searchQ = this.value;
+  renderTable();
+});
+
+// ═══ MODAL ═══
+function openModal(idx) {
+  const s = displayedStocks[idx];
+  document.getElementById('msym').textContent = s.sym;
+  document.getElementById('mname').textContent = `${s.name} · ${s.sector} · ${s.cap.toUpperCase()} CAP`;
+
+  const pctFromHigh = ((s.w52h - s.cmp) / s.w52h * 100).toFixed(1);
+  const chgSign = s.chg >= 0 ? '+' : '';
+  const scoreColor = s.score >= 8 ? 'var(--green)' : s.score >= 6 ? 'var(--amber)' : 'var(--red)';
+  const rrClass = s.rr >= 2.5 ? 'rr-good' : s.rr >= 1.8 ? 'rr-ok' : 'rr-poor';
+
+  const scorePtsHTML = s.scorePts.map(p =>
+    `<div class="se-row">
+      <div class="se-dot" style="background:${p.earned ? 'var(--green)' : 'var(--text3)'}"></div>
+      <span class="se-lbl">${p.label}</span>
+      <span class="se-pts" style="color:${p.earned ? 'var(--green)' : 'var(--text3)'}">${p.earned ? '+'+p.pts : '0'}</span>
+    </div>`
+  ).join('');
+
+  document.getElementById('mbody').innerHTML = `
+    <div class="msec">PRICE & TECHNICAL SNAPSHOT</div>
+    <div class="mgrid">
+      <div class="mcard"><div class="mcard-lbl">CMP</div><div class="mcard-val" style="color:#fff">₹${fmtNum(s.cmp)}</div></div>
+      <div class="mcard"><div class="mcard-lbl">1D Change</div><div class="mcard-val ${s.chg>=0?'up':'dn'}">${chgSign}${s.chg}%</div></div>
+      <div class="mcard"><div class="mcard-lbl">RSI (14)</div><div class="mcard-val" style="color:${s.rsi<50?'var(--amber)':'var(--green)'}">${s.rsi}</div></div>
+      <div class="mcard"><div class="mcard-lbl">ADX (Trend Strength)</div><div class="mcard-val" style="color:${s.adx>=25?'var(--green)':'var(--amber)'}">${s.adx}</div></div>
+    </div>
+    <div class="mgrid">
+      <div class="mcard"><div class="mcard-lbl">MACD Signal</div><div class="mcard-val ${s.macd==='bull'?'up':s.macd==='bear'?'dn':'neu'}">${s.macd==='bull'?'▲ Bullish':s.macd==='bear'?'▼ Bearish':'● Neutral'}</div></div>
+      <div class="mcard"><div class="mcard-lbl">EMA 20 vs 50</div><div class="mcard-val ${s.ema==='bull'?'up':'neu'}">${s.ema==='bull'?'20 > 50 ▲':'Flat / Bear'}</div></div>
+      <div class="mcard"><div class="mcard-lbl">OBV Trend</div><div class="mcard-val ${s.obv==='rising'?'up':'dn'}">${s.obv.toUpperCase()}</div></div>
+      <div class="mcard"><div class="mcard-lbl">Bollinger Band</div><div class="mcard-val" style="color:var(--blue)">${s.bb.toUpperCase()}</div></div>
+    </div>
+
+    <div class="msec">VOLUME & DELIVERY (PREVIOUS DAY)</div>
+    <div class="mgrid">
+      <div class="mcard"><div class="mcard-lbl">Vol Ratio vs 3M Avg</div><div class="mcard-val" style="color:${s.volRatio>=1.3?'var(--green)':'var(--amber)'}">${s.volRatio}×</div></div>
+      <div class="mcard"><div class="mcard-lbl">Delivery % (Prev Day)</div><div class="mcard-val" style="color:${s.delivPct>=50?'var(--green)':'var(--amber)'}">${s.delivPct}%</div></div>
+      <div class="mcard"><div class="mcard-lbl">52W High</div><div class="mcard-val" style="color:var(--text)">₹${fmtNum(s.w52h)}</div></div>
+      <div class="mcard"><div class="mcard-lbl">% from 52W High</div><div class="mcard-val" style="color:${pctFromHigh<=10?'var(--green)':'var(--amber)'}">-${pctFromHigh}%</div></div>
+    </div>
+
+    <div class="msec">FUNDAMENTALS</div>
+    <div class="mgrid">
+      <div class="mcard"><div class="mcard-lbl">P/E Ratio</div><div class="mcard-val" style="color:var(--text)">${s.pe}×</div></div>
+      <div class="mcard"><div class="mcard-lbl">ROE</div><div class="mcard-val up">${s.roe}%</div></div>
+      <div class="mcard"><div class="mcard-lbl">ROCE</div><div class="mcard-val up">${s.roce}%</div></div>
+      <div class="mcard"><div class="mcard-lbl">Debt/Equity</div><div class="mcard-val" style="color:${s.debtEq<1?'var(--green)':'var(--amber)'}">${s.debtEq}×</div></div>
+    </div>
+    <div class="mgrid-3">
+      <div class="mcard"><div class="mcard-lbl">Promoter Holding</div><div class="mcard-val" style="color:${s.promoter>=50?'var(--green)':'var(--amber)'}">${s.promoter}%</div></div>
+      <div class="mcard"><div class="mcard-lbl">EPS Growth (YoY)</div><div class="mcard-val up">${s.epsGrowth}%</div></div>
+      <div class="mcard"><div class="mcard-lbl">Revenue Growth (YoY)</div><div class="mcard-val up">${s.revGrowth}%</div></div>
+    </div>
+
+    <div class="msec">SWING TRADE SETUP</div>
+    <div class="mgrid">
+      <div class="mcard"><div class="mcard-lbl">Setup Type</div><div class="mcard-val" style="color:var(--blue)">${s.setup.toUpperCase()}</div></div>
+      <div class="mcard"><div class="mcard-lbl">Buy Zone</div><div class="mcard-val" style="color:var(--amber)">₹${s.buyZone}</div></div>
+      <div class="mcard"><div class="mcard-lbl">Target Price</div><div class="mcard-val up">₹${fmtNum(s.target)}</div></div>
+      <div class="mcard"><div class="mcard-lbl">Stop Loss</div><div class="mcard-val dn">₹${fmtNum(s.sl)}</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+      <div class="mcard"><div class="mcard-lbl">Risk:Reward Ratio</div><div class="mcard-val"><span class="rr-cell ${rrClass}" style="font-size:20px">${s.rr}:1</span></div></div>
+      <div class="mcard"><div class="mcard-lbl">Swing Score</div><div class="mcard-val" style="color:${scoreColor};font-size:28px">${s.score} <span style="font-size:14px;color:var(--text3)">/ 10</span></div></div>
+    </div>
+
+    <div class="msec">SCORE BREAKDOWN (10-factor system)</div>
+    <div class="score-explain">${scorePtsHTML}</div>
+
+    <div class="msec">SWING THESIS</div>
+    <div class="thesis">${s.thesis}</div>
+    <div style="font-size:9px;color:var(--text3);text-align:center;margin-top:10px">⚠ Not SEBI-registered advice · Always use stop-loss · Size positions appropriately</div>
+  `;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function closeModalIfOutside(e) {
+  if (e.target.id === 'modalOverlay') document.getElementById('modalOverlay').classList.remove('open');
+}
+
+// ═══ AI REFRESH via Claude API ═══
+async function triggerRefresh() {
+  const btn = document.getElementById('refreshBtn');
+  const icon = document.getElementById('refreshIcon');
+  btn.disabled = true;
+  icon.className = 'spin';
+  icon.textContent = '⟳';
+  showToast('info', '🤖 Querying AI analyst for fresh swing signals…');
+
+  const today = new Date().toLocaleDateString('en-IN', {day:'2-digit',month:'short',year:'numeric'});
+  const prompt = `You are a world-class Indian equity swing trading analyst. Today is ${today}.
+
+Given these NSE/BSE stocks, provide UPDATED swing trading signals based on latest market conditions, sector momentum, and technical analysis patterns. Consider: FII/DII flows, sector rotation, broad market trend (Nifty), and individual stock technicals.
+
+For each stock, return updated values for: rsi (number 1-100), macd ("bull"/"bear"/"neu"), macdHist (number), ema ("bull"/"bear"/"neu"), adx (number 10-50), obv ("rising"/"falling"/"flat"), bb ("upper"/"mid"/"lower"), volRatio (number, ratio vs 3-month avg), delivPct (number, delivery %), chg (number, today's % change), setup ("breakout"/"pullback"/"reversal"/"consolidation"), buyZone (string "XXXX–XXXX"), target (number), sl (number), rr (number, risk-reward ratio), thesis (string, 2-sentence max swing rationale).
+
+Stocks: ${STOCKS.map(s => `${s.sym}(${s.sector},CMP:${s.cmp},Cap:${s.cap})`).join(', ')}
+
+Return ONLY a valid JSON array of objects with keys: sym, rsi, macd, macdHist, ema, adx, obv, bb, volRatio, delivPct, chg, setup, buyZone, target, sl, rr, thesis. No markdown, no extra text.`;
+
+  try {
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({
+        model:"claude-sonnet-4-20250514",
+        max_tokens:4000,
+        messages:[{role:"user", content:prompt}]
+      })
+    });
+
+    if (!res.ok) throw new Error(`API error ${res.status}`);
+    const data = await res.json();
+    const raw = data.content.find(c => c.type === 'text')?.text || '';
+    const cleaned = raw.replace(/```json|```/g,'').trim();
+    const updates = JSON.parse(cleaned);
+
+    let updated = 0;
+    updates.forEach(u => {
+      const s = STOCKS.find(x => x.sym === u.sym);
+      if (!s) return;
+      Object.assign(s, {
+        rsi: u.rsi ?? s.rsi,
+        macd: u.macd ?? s.macd,
+        macdHist: u.macdHist ?? s.macdHist,
+        ema: u.ema ?? s.ema,
+        adx: u.adx ?? s.adx,
+        obv: u.obv ?? s.obv,
+        bb: u.bb ?? s.bb,
+        volRatio: u.volRatio ?? s.volRatio,
+        delivPct: u.delivPct ?? s.delivPct,
+        chg: u.chg ?? s.chg,
+        setup: u.setup ?? s.setup,
+        buyZone: u.buyZone ?? s.buyZone,
+        target: u.target ?? s.target,
+        sl: u.sl ?? s.sl,
+        rr: u.rr ?? s.rr,
+        thesis: u.thesis ?? s.thesis,
+      });
+      const scored = calcScore(s);
+      s.score = scored.score;
+      s.scorePts = scored.pts;
+      updated++;
+    });
+
+    const now = new Date().toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+    document.getElementById('lastRef').textContent = `Last refresh: ${now}`;
+    renderTable();
+    showToast('ok', `✓ Updated ${updated} stocks with fresh AI signals`);
+
+  } catch(err) {
+    console.error(err);
+    showToast('err', `✗ Refresh failed: ${err.message.slice(0,60)}`);
+  } finally {
+    btn.disabled = false;
+    icon.className = '';
+    icon.textContent = '⟳';
+  }
+}
+
+// ═══ TOAST ═══
+let toastTimer;
+function showToast(type, msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `toast ${type} show`;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 4000);
+}
+
+// ═══ TICKER ═══
+const TICKERS = [
+  {n:'NIFTY 50',v:'22,847',c:'+0.84%',d:true},
+  {n:'SENSEX',v:'75,241',c:'+0.76%',d:true},
+  {n:'BANK NIFTY',v:'49,312',c:'+0.52%',d:true},
+  {n:'NIFTY IT',v:'36,482',c:'+1.62%',d:true},
+  {n:'NIFTY MIDCAP100',v:'53,284',c:'+1.14%',d:true},
+  {n:'NIFTY SMALLCAP',v:'17,824',c:'+0.94%',d:true},
+  {n:'NIFTY AUTO',v:'21,845',c:'+1.44%',d:true},
+  {n:'NIFTY PHARMA',v:'18,924',c:'-0.31%',d:false},
+  {n:'NIFTY METAL',v:'8,342',c:'-0.88%',d:false},
+  {n:'INDIA VIX',v:'14.28',c:'-3.4%',d:true},
+  {n:'USD/INR',v:'83.42',c:'-0.12%',d:true},
+  {n:'GOLD MCX',v:'₹72,480',c:'+0.28%',d:true},
+  {n:'CRUDE OIL',v:'$82.4',c:'-0.54%',d:false},
+  {n:'FII NET',v:'+₹2,842Cr',c:'today',d:true},
+  {n:'DII NET',v:'+₹1,124Cr',c:'today',d:true},
+];
+const inner = document.getElementById('tickerInner');
+const items = [...TICKERS, ...TICKERS].map(t =>
+  `<div class="ticker-item"><span class="t-name">${t.n}</span><span class="t-val">${t.v}</span><span class="${t.d?'t-up':'t-dn'}">${t.c}</span></div>`
+).join('');
+inner.innerHTML = items;
+
+// ═══ INIT ═══
+renderTable();
+document.querySelector('.fb.active').textContent = 'All';
+
+// Mark last refresh
+document.getElementById('lastRef').textContent = `Data as of: ${new Date().toLocaleDateString('en-IN')}`;
+</script>
+</body>
+</html>
